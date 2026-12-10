@@ -27,6 +27,9 @@ career.
 | Wind | Arcade-style: matters, but never punishing. Sailing into the wind is slower, never stopped. |
 | Speed | Controlled by setting sails |
 | World | One continuous open world: sail right up to islands and ports |
+| World scale | Impressive but not boring. Islands at about 1:100 of real size (Jamaica about 2.3 km long); open water compressed further where crossings would drag. Mountains exaggerated in height. |
+| Travel time targets | Neighbouring major ports about 7 min at normal speed (about 2 min sped up); whole map about 50 min (about 13 min sped up) |
+| Time acceleration | Hold to speed up time at sea (×4). Refused near land, ports and other ships. |
 | Weather and time of day | Planned. Not in the first prototype. |
 | Core loop (v1) | Sail → recruit crew → fight and board ships → loot → sell. More is added as we design it. |
 
@@ -35,8 +38,7 @@ career.
 - How the 80-year span plays: do historical figures appear only in their own era
   (a moving timeline), or all at once?
 - Sailing: how many sail settings (prototype uses furled / half / full), and the tuning.
-- World scale: how long a crossing between major ports should take, and therefore how
-  much the real Caribbean is compressed.
+- Encounter density: target of something to see or decide every 60–90 seconds at sea.
 - Recruiting: where and how crew are recruited, and what crew size affects.
 - Combat and boarding: what the player controls in each.
 - Loot and selling: cargo types, prices, which ports buy what.
@@ -54,7 +56,13 @@ career.
   close-hauled 70 %, straight into the wind 45 %).
 - Ship collision with land. The visual hull bobs, pitches, rolls and heels in turns.
 - Third-person sailing camera: orbit, zoom, auto-recentre behind the ship.
-- Placeholder HUD: wind compass, speed, sails, heading, point of sail.
+- Placeholder HUD: wind compass, speed, sails, heading, point of sail, time speed.
+- Ocean mesh reaches the horizon (8 km), dense under the camera and coarser further out.
+  Water shading: ripple detail, light through wave tops, broken-up foam.
+- Time acceleration (hold) with slow zones around islands.
+- Grey-box Jamaica at 1:100 from the real coastline, with peaks up to 280 m
+  (Blue Mountains in the east), collision, and a slow zone. Labels mark Port Royal,
+  Montego Bay and the Blue Mountains.
 
 Every number above is a starting value for tuning, not a design decision.
 

@@ -122,6 +122,10 @@ public partial class ShipController : CharacterBody3D
         Velocity = forward * Speed;
         MoveAndSlide();
 
+        // Sliding along a sloped shore must never lift the ship out of the sea.
+        if (!Mathf.IsZeroApprox(GlobalPosition.Y))
+            GlobalPosition = GlobalPosition with { Y = 0f };
+
         // Running into land or another ship bleeds off speed.
         if (GetSlideCollisionCount() > 0)
             Speed = Mathf.Clamp(GetRealVelocity().Dot(forward), 0f, Speed);
@@ -129,7 +133,8 @@ public partial class ShipController : CharacterBody3D
 
     public override void _Process(double delta)
     {
-        float dt = (float)delta;
+        // Real time: the hull shouldn't bob four times faster when time is sped up.
+        float dt = TimeAcceleration.Unscaled(delta);
         UpdateHullPose(dt);
         UpdateSails(dt);
     }

@@ -13,6 +13,7 @@ public partial class SailingHud : Control
     [Export] public ShipController? Ship { get; set; }
     [Export] public WindSystem? Wind { get; set; }
     [Export] public Label? Readout { get; set; }
+    [Export] public TimeAcceleration? Time { get; set; }
     [Export(PropertyHint.Range, "20,200,1")] public float CompassRadius { get; set; } = 60f;
 
     private const float MetresPerSecondToKnots = 1.943844f;
@@ -36,7 +37,8 @@ public partial class SailingHud : Control
                 $"Sails   {sail}  ({Ship.SailSetting + 1}/{Ship.SailSettings.Length})\n" +
                 $"Heading {heading:000}°\n" +
                 $"Wind    {PointOfSail(Ship.WindAngle01)}" +
-                (Wind != null ? $"  from {Wind.FromDegrees:000}°  x{Wind.Strength:0.00}" : "");
+                (Wind != null ? $"  from {Wind.FromDegrees:000}°  x{Wind.Strength:0.00}" : "") +
+                TimeLine();
         }
         QueueRedraw();
     }
@@ -75,6 +77,16 @@ public partial class SailingHud : Control
         Vector2 side = new(-dir.Y, dir.X);
         DrawLine(tip, tip - dir * 12f + side * 7f, color, width);
         DrawLine(tip, tip - dir * 12f - side * 7f, color, width);
+    }
+
+    private string TimeLine()
+    {
+        if (Time == null)
+            return "";
+        float scale = TimeAcceleration.CurrentScale;
+        if (Time.Requested && Time.Blocked)
+            return "\nTime    x1  (land nearby)";
+        return scale > 1.01f ? $"\nTime    x{scale:0.0}" : "";
     }
 
     private static string PointOfSail(float windAngle01) => windAngle01 switch

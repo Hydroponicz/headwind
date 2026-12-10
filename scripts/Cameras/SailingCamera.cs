@@ -76,7 +76,8 @@ public partial class SailingCamera : Node3D
         if (Target == null || Camera == null)
             return;
 
-        float dt = (float)delta;
+        // Real time, so the camera feels the same when time is sped up at sea.
+        float dt = World.TimeAcceleration.Unscaled(delta);
         Transform3D targetXf = Target.GetGlobalTransformInterpolated();
         Vector3 shipForward = -targetXf.Basis.Z with { Y = 0f };
         float shipYaw = Mathf.Atan2(-shipForward.X, -shipForward.Z);

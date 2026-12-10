@@ -16,6 +16,7 @@ Built with Godot 4.7.2 (.NET / C#). Design decisions live in [docs/DESIGN.md](do
 | Steer | A / D or ← / → | Left stick |
 | Raise sail | W or ↑ | RB or D-pad up |
 | Lower sail | S or ↓ | LB or D-pad down |
+| Speed up time (hold, open sea only) | Space | Y |
 | Orbit camera | Hold right mouse and drag | Right stick |
 | Zoom | Mouse wheel | — |
 
@@ -29,6 +30,9 @@ Select a node in the sandbox scene and change values in the Inspector while the 
 - **Wind** (`WindSystem`): base direction and strength, and how much they drift.
 - **Ocean** (`OceanSurface`): the list of waves (direction, length, steepness).
   The water material has colour and foam settings.
+- **TimeAcceleration**: speed-up multiplier and ramp time.
+- **Islands/Jamaica** (`GreyboxIsland`): coastline outline, peak height, ridge
+  profile, slow-zone margin. It regenerates when the scene loads.
 - **SailingCamera**: distance, pitch, sensitivity, follow speed and auto-recentre.
 
 ## Layout

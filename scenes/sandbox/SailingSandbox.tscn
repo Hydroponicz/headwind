@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/Ocean/OceanSurface.cs" id="1_ocean"]
 [ext_resource type="Script" path="res://scripts/Ocean/OceanWave.cs" id="2_wave"]
-[ext_resource type="Shader" path="res://shaders/ocean.gdshader" id="3_shader"]
+[ext_resource type="Material" path="res://shaders/ocean_material.tres" id="3_ocean_mat"]
 [ext_resource type="Script" path="res://scripts/World/WindSystem.cs" id="4_wind"]
 [ext_resource type="PackedScene" path="res://scenes/ships/Sloop.tscn" id="5_sloop"]
 [ext_resource type="Script" path="res://scripts/Cameras/SailingCamera.cs" id="6_camera"]
 [ext_resource type="PackedScene" path="res://scenes/sandbox/TestIsland.tscn" id="7_island"]
 [ext_resource type="Script" path="res://scripts/UI/SailingHud.cs" id="8_hud"]
+[ext_resource type="Script" path="res://scripts/World/TimeAcceleration.cs" id="9_time"]
+[ext_resource type="Script" path="res://scripts/World/GreyboxIsland.cs" id="10_greybox"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.3, 0.52, 0.8, 1)
@@ -26,8 +28,19 @@ reflected_light_source = 2
 tonemap_mode = 3
 fog_enabled = true
 fog_light_color = Color(0.72, 0.8, 0.86, 1)
-fog_density = 0.0006
+fog_density = 0.0003
+fog_aerial_perspective = 0.7
 fog_sky_affect = 0.0
+
+[sub_resource type="Curve" id="Curve_jamaica_ridge"]
+_data = [Vector2(0, 0.15), 0.0, 0.0, 0, 0, Vector2(0.15, 0.35), 0.0, 0.0, 0, 0, Vector2(0.45, 0.45), 0.0, 0.0, 0, 0, Vector2(0.65, 0.55), 0.0, 0.0, 0, 0, Vector2(0.82, 1), 0.0, 0.0, 0, 0, Vector2(0.95, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 7
+
+[sub_resource type="Resource" id="Wave_swell"]
+script = ExtResource("2_wave")
+DirectionDegrees = 250.0
+Wavelength = 160.0
+Steepness = 0.08
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("2_wave")
@@ -53,14 +66,10 @@ DirectionDegrees = 230.0
 Wavelength = 18.0
 Steepness = 0.09
 
-[sub_resource type="ShaderMaterial" id="Mat_ocean"]
-render_priority = 0
-shader = ExtResource("3_shader")
-
 [sub_resource type="PlaneMesh" id="Mesh_ocean"]
 size = Vector2(2000, 2000)
-subdivide_width = 399
-subdivide_depth = 399
+subdivide_width = 199
+subdivide_depth = 199
 
 [node name="SailingSandbox" type="Node3D"]
 
@@ -78,12 +87,12 @@ script = ExtResource("4_wind")
 
 [node name="Ocean" type="Node3D" parent="." node_paths=PackedStringArray("FollowTarget", "Surface")]
 script = ExtResource("1_ocean")
-Waves = [SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4")]
+Waves = [SubResource("Wave_swell"), SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4")]
 FollowTarget = NodePath("../SailingCamera")
 Surface = NodePath("Surface")
 
 [node name="Surface" type="MeshInstance3D" parent="Ocean"]
-material_override = SubResource("Mat_ocean")
+material_override = ExtResource("3_ocean_mat")
 extra_cull_margin = 16.0
 cast_shadow = 0
 mesh = SubResource("Mesh_ocean")
@@ -100,25 +109,67 @@ Camera = NodePath("Camera3D")
 
 [node name="Camera3D" type="Camera3D" parent="SailingCamera"]
 current = true
+near = 0.5
 fov = 60.0
-far = 3000.0
+far = 12000.0
+
+[node name="TimeAcceleration" type="Node" parent="." node_paths=PackedStringArray("PlayerShip")]
+script = ExtResource("9_time")
+PlayerShip = NodePath("../PlayerShip")
 
 [node name="Islands" type="Node3D" parent="."]
 
+[node name="Jamaica" type="StaticBody3D" parent="Islands"]
+position = Vector3(0, 0, -1950)
+script = ExtResource("10_greybox")
+Outline = PackedVector2Array(-1161.2, -238.6, -1050.1, -349.7, -944.3, -382.9, -679.8, -405.1, -394.1, -438.4, -129.6, -405.1, 187.8, -338.5, 346.5, -327.4, 536.9, -194.3, 875.5, -83.2, 1055.4, 72.2, 1161.2, 205.3, 917.8, 249.8, 505.2, 183.1, 367.7, 260.8, 187.8, 227.6, 103.2, 438.4, -298.9, 260.8, -605.7, 94.4, -796.1, -61.0, -901.9, -116.6, -1155.9, -172.1)
+MaxHeight = 280.0
+Ridge = SubResource("Curve_jamaica_ridge")
+
+[node name="PortRoyal" type="Label3D" parent="Islands/Jamaica"]
+position = Vector3(463, 40, 183)
+billboard = 1
+no_depth_test = true
+fixed_size = true
+pixel_size = 0.0015
+text = "Port Royal"
+font_size = 24
+outline_size = 8
+
+[node name="MontegoBay" type="Label3D" parent="Islands/Jamaica"]
+position = Vector3(-680, 40, -405)
+billboard = 1
+no_depth_test = true
+fixed_size = true
+pixel_size = 0.0015
+text = "Montego Bay"
+font_size = 24
+outline_size = 8
+
+[node name="BlueMountains" type="Label3D" parent="Islands/Jamaica"]
+position = Vector3(738, 330, 61)
+billboard = 1
+no_depth_test = true
+fixed_size = true
+pixel_size = 0.0015
+text = "Blue Mountains"
+font_size = 24
+outline_size = 8
+
 [node name="IslandA" parent="Islands" instance=ExtResource("7_island")]
-position = Vector3(260, 0, -420)
+position = Vector3(480, 0, 380)
 
 [node name="IslandB" parent="Islands" instance=ExtResource("7_island")]
-position = Vector3(-380, 0, -180)
+position = Vector3(-520, 0, 160)
 scale = Vector3(1.4, 0.8, 1.1)
 
 [node name="IslandC" parent="Islands" instance=ExtResource("7_island")]
-position = Vector3(-120, 0, 520)
+position = Vector3(-60, 0, 760)
 scale = Vector3(0.7, 1.2, 0.7)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="SailingHud" type="Control" parent="HUD" node_paths=PackedStringArray("Ship", "Wind", "Readout")]
+[node name="SailingHud" type="Control" parent="HUD" node_paths=PackedStringArray("Ship", "Wind", "Readout", "Time")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -128,6 +179,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("8_hud")
 Ship = NodePath("../../PlayerShip")
+Time = NodePath("../../TimeAcceleration")
 Wind = NodePath("../../Wind")
 Readout = NodePath("Readout")
 
@@ -136,6 +188,6 @@ layout_mode = 0
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 420.0
-offset_bottom = 140.0
+offset_bottom = 170.0
 theme_override_font_sizes/font_size = 18
 text = "Speed"

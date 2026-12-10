@@ -21,12 +21,26 @@ public partial class OceanSurface : Node3D
     /// <summary>The water mesh. Its material must use shaders/ocean.gdshader.</summary>
     [Export] public MeshInstance3D? Surface { get; set; }
 
+    [ExportGroup("Generated Mesh")]
     /// <summary>
-    /// Re-centring moves in steps of this size so the vertices don't "swim".
-    /// Match it to the mesh's vertex spacing.
+    /// Build a grid that is dense near the centre and stretches out to the horizon,
+    /// replacing the Surface's editor-preview mesh at runtime.
     /// </summary>
-    [Export(PropertyHint.Range, "0.5,50,0.5,suffix:m")]
-    public float SnapSize { get; set; } = 5f;
+    [Export] public bool GenerateMesh { get; set; } = true;
+
+    /// <summary>Distance from the centre to the mesh edge. Fog should hide the edge.</summary>
+    [Export(PropertyHint.Range, "500,30000,100,suffix:m")]
+    public float MeshRadius { get; set; } = 8000f;
+
+    /// <summary>Vertex spacing at the centre of the mesh, under the camera.</summary>
+    [Export(PropertyHint.Range, "1,20,0.5,suffix:m")]
+    public float CentreSpacing { get; set; } = 4f;
+
+    /// <summary>Vertices along each side. Cost grows with the square of this.</summary>
+    [Export(PropertyHint.Range, "64,1024,2")]
+    public int Resolution { get; set; } = 512;
+
+    [ExportGroup("")]
 
     /// <summary>Seconds of ocean time. Shared by the shader and CPU queries.</summary>
     public float OceanTime { get; private set; }
@@ -41,12 +55,15 @@ public partial class OceanSurface : Node3D
     {
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         _material = Surface?.MaterialOverride as ShaderMaterial;
+        if (GenerateMesh && Surface != null)
+            Surface.Mesh = BuildStretchedGrid();
         PackWaves();
     }
 
     public override void _Process(double delta)
     {
-        OceanTime += (float)delta;
+        // Real time, so waves look the same when time is sped up at sea.
+        OceanTime += World.TimeAcceleration.Unscaled(delta);
 
         // Re-pack every frame so waves can be tweaked live in the inspector
         // (and, later, blended by weather).
@@ -55,8 +72,9 @@ public partial class OceanSurface : Node3D
         if (FollowTarget != null && Surface != null)
         {
             Vector3 target = FollowTarget.GlobalPosition;
+            // Move in whole centre-cells so vertices don't "swim" across the waves.
             Surface.GlobalPosition = new Vector3(
-                Mathf.Snapped(target.X, SnapSize), 0f, Mathf.Snapped(target.Z, SnapSize));
+                Mathf.Snapped(target.X, CentreSpacing), 0f, Mathf.Snapped(target.Z, CentreSpacing));
         }
 
         if (_material != null)
@@ -98,6 +116,60 @@ public partial class OceanSurface : Node3D
             result.Z += w.Y * amplitude * cos;
         }
         return result;
+    }
+
+    /// <summary>
+    /// A square grid whose spacing grows toward the edge: position = R * (a*u + (1-a)*u^4)
+    /// for u in [-1, 1], where a is chosen so the spacing at the centre is CentreSpacing.
+    /// No T-junctions, so no cracks.
+    /// </summary>
+    private ArrayMesh BuildStretchedGrid()
+    {
+        int n = Mathf.Max(Resolution, 4) & ~1;
+        int half = n / 2;
+        float a = Mathf.Clamp(CentreSpacing * half / MeshRadius, 0.001f, 1f);
+
+        var coords = new float[n + 1];
+        for (int i = 0; i <= n; i++)
+        {
+            float u = (i - half) / (float)half;
+            float au = Mathf.Abs(u);
+            coords[i] = Mathf.Sign(u) * MeshRadius * (a * au + (1f - a) * au * au * au * au);
+        }
+
+        var vertices = new Vector3[(n + 1) * (n + 1)];
+        var normals = new Vector3[vertices.Length];
+        for (int z = 0; z <= n; z++)
+        for (int x = 0; x <= n; x++)
+        {
+            vertices[z * (n + 1) + x] = new Vector3(coords[x], 0f, coords[z]);
+            normals[z * (n + 1) + x] = Vector3.Up;
+        }
+
+        var indices = new int[n * n * 6];
+        int k = 0;
+        for (int z = 0; z < n; z++)
+        for (int x = 0; x < n; x++)
+        {
+            int i0 = z * (n + 1) + x;
+            int i1 = i0 + 1;
+            int i2 = i0 + n + 1;
+            int i3 = i2 + 1;
+            indices[k++] = i0; indices[k++] = i1; indices[k++] = i2;
+            indices[k++] = i1; indices[k++] = i3; indices[k++] = i2;
+        }
+
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+        arrays[(int)Mesh.ArrayType.Normal] = normals;
+        arrays[(int)Mesh.ArrayType.Index] = indices;
+
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        // Waves move vertices; give culling room so the sea never pops out of view.
+        mesh.CustomAabb = new Aabb(new Vector3(-MeshRadius, -20f, -MeshRadius), new Vector3(MeshRadius * 2f, 40f, MeshRadius * 2f));
+        return mesh;
     }
 
     private void PackWaves()
