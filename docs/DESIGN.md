@@ -23,18 +23,40 @@ career.
 | Camera | Changes depending on what the player is doing |
 | Platforms | PC (Steam) and Steam Deck first; consoles after the PC release |
 | Players | Single-player only |
+| Sailing controls | Steer the ship directly (keyboard or controller) |
+| Wind | Arcade-style: matters, but never punishing. Sailing into the wind is slower, never stopped. |
+| Speed | Controlled by setting sails |
+| World | One continuous open world: sail right up to islands and ports |
+| Weather and time of day | Planned. Not in the first prototype. |
 | Core loop (v1) | Sail → recruit crew → fight and board ships → loot → sell. More is added as we design it. |
 
 ## Open questions
 
 - How the 80-year span plays: do historical figures appear only in their own era
   (a moving timeline), or all at once?
-- Sailing: controls, how much wind matters, sail settings, world scale.
+- Sailing: how many sail settings (prototype uses furled / half / full), and the tuning.
+- World scale: how long a crossing between major ports should take, and therefore how
+  much the real Caribbean is compressed.
 - Recruiting: where and how crew are recruited, and what crew size affects.
 - Combat and boarding: what the player controls in each.
 - Loot and selling: cargo types, prices, which ports buy what.
 - Later additions to the loop (factions, ports and taverns, long-term goals, aging).
 - Camera mode for each activity.
+
+## Prototype status
+
+**Sailing sandbox** (`scenes/sandbox/SailingSandbox.tscn`), grey-box:
+- Gerstner-wave ocean. One wave definition drives both the shader and CPU height
+  queries, so the hull rides the visible water.
+- Wind system with a slowly drifting direction and strength.
+- Arcade ship: direct steering, stepped sails, speed by angle to the wind via an
+  editable curve (wind behind 85 %, best on a broad reach 100 %, beam reach 95 %,
+  close-hauled 70 %, straight into the wind 45 %).
+- Ship collision with land. The visual hull bobs, pitches, rolls and heels in turns.
+- Third-person sailing camera: orbit, zoom, auto-recentre behind the ship.
+- Placeholder HUD: wind compass, speed, sails, heading, point of sail.
+
+Every number above is a starting value for tuning, not a design decision.
 
 ## Constraints and risks
 
@@ -48,4 +70,7 @@ career.
   style in a Godot test scene before producing assets at volume.
 - **Steam AI disclosure:** Steam requires a disclosure for AI-generated content.
 - **Steam Deck performance:** high detail has to scale down (LODs, quality presets).
+- **World size vs float precision:** past roughly 5–10 km from the world origin,
+  single-precision positions start to jitter. A continuous Caribbean needs a floating
+  origin (shift the world back to the player) and streaming of distant islands.
 - **Console ports:** check C# support with porting vendors before relying on consoles.

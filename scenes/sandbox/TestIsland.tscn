@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_sand"]
+albedo_color = Color(0.86, 0.78, 0.55, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_green"]
+albedo_color = Color(0.25, 0.48, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Mesh_beach"]
+material = SubResource("Mat_sand")
+top_radius = 70.0
+bottom_radius = 90.0
+height = 16.0
+
+[sub_resource type="CylinderMesh" id="Mesh_hill"]
+material = SubResource("Mat_green")
+top_radius = 10.0
+bottom_radius = 55.0
+height = 40.0
+
+[sub_resource type="CylinderShape3D" id="Shape_island"]
+height = 60.0
+radius = 85.0
+
+[node name="TestIsland" type="StaticBody3D"]
+
+[node name="Beach" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_beach")
+
+[node name="Hill" type="MeshInstance3D" parent="."]
+position = Vector3(0, 26, 0)
+mesh = SubResource("Mesh_hill")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_island")

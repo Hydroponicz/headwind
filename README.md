@@ -1,0 +1,42 @@
+# Headwind
+
+A single-player 3D pirate career game set in the Caribbean, 1650–1730.
+Built with Godot 4.7.2 (.NET / C#). Design decisions live in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Running
+
+1. Install the .NET 8 SDK (or newer) and Godot 4.7.2 **.NET edition**.
+2. Open `project.godot` in Godot and press **Build**, then **Run** (F5).
+   The main scene is the sailing sandbox: `scenes/sandbox/SailingSandbox.tscn`.
+
+## Sandbox controls
+
+| Action | Keyboard / mouse | Controller |
+|---|---|---|
+| Steer | A / D or ← / → | Left stick |
+| Raise sail | W or ↑ | RB or D-pad up |
+| Lower sail | S or ↓ | LB or D-pad down |
+| Orbit camera | Hold right mouse and drag | Right stick |
+| Zoom | Mouse wheel | — |
+
+## Tuning sailing
+
+Select a node in the sandbox scene and change values in the Inspector while the game runs:
+
+- **PlayerShip** (`ShipController`): top speed, sail settings, acceleration, turn
+  rates, and the **Wind Speed Curve** (speed by angle to the wind; left = wind
+  behind, right = sailing into it).
+- **Wind** (`WindSystem`): base direction and strength, and how much they drift.
+- **Ocean** (`OceanSurface`): the list of waves (direction, length, steepness).
+  The water material has colour and foam settings.
+- **SailingCamera**: distance, pitch, sensitivity, follow speed and auto-recentre.
+
+## Layout
+
+```
+scripts/   C# code, by system (Ocean, World, Ships, Cameras, UI)
+scenes/    Scenes (ships/, sandbox/)
+shaders/   Shaders
+assets/    Art, audio, UI (Meshy output goes in assets/models)
+docs/      Design document
+```
