@@ -17,7 +17,16 @@ public partial class CombatTestSpawner : Node
     [Export] public OceanSurface? Ocean { get; set; }
     [Export] public WindSystem? Wind { get; set; }
 
-    [Export(PropertyHint.Range, "0,10,1")] public int EnemyCount { get; set; } = 2;
+    [Export(PropertyHint.Range, "0,10,1")] public int EnemyCount { get; set; } = 1;
+
+    [ExportGroup("Enemy Strength")]
+    /// <summary>Merchants carry fewer guns and men than a pirate sloop.</summary>
+    [Export(PropertyHint.Range, "1,40,1")] public int EnemyGunsPerSide { get; set; } = 3;
+    [Export(PropertyHint.Range, "1,500,1")] public int EnemyCrew { get; set; } = 30;
+    [Export(PropertyHint.Range, "1,1000,1")] public float EnemyHull { get; set; } = 90f;
+    /// <summary>Scatter of enemy shot in degrees (the player's is 1.2).</summary>
+    [Export(PropertyHint.Range, "0,10,0.1,degrees")] public float EnemySpread { get; set; } = 2.2f;
+    [ExportGroup("")]
     [Export(PropertyHint.Range, "100,3000,10,suffix:m")] public float SpawnDistance { get; set; } = 700f;
     [Export(PropertyHint.Range, "0,60,0.5,suffix:s")] public float RespawnDelay { get; set; } = 6f;
     /// <summary>Spawns stay in this direction from the player (compass), so they keep clear of Jamaica.</summary>
@@ -60,6 +69,15 @@ public partial class CombatTestSpawner : Node
         {
             combat.Team = 1;
             combat.DisplayName = $"Merchant sloop {_spawned}";
+            combat.MaxCrew = EnemyCrew;
+            combat.CrewForFullGunnery = Mathf.Max(1, EnemyCrew * 3 / 5);
+            combat.MaxHull = EnemyHull;
+        }
+        ShipCannons? cannons = ship.GetNodeOrNull<ShipCannons>("Cannons");
+        if (cannons != null)
+        {
+            cannons.GunsPerSide = EnemyGunsPerSide;
+            cannons.Spread = EnemySpread;
         }
         ship.AddChild(new EnemyShipAI { Name = "AI" });
         DarkenSails(ship);

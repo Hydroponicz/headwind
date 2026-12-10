@@ -37,10 +37,11 @@ public partial class ShipCannons : Node
     [Export(PropertyHint.Range, "20,2000,5,suffix:m")] public float MaxRange { get; set; } = 320f;
     /// <summary>Range used when no enemy is in the firing arc, as a fraction of the ammo's range.</summary>
     [Export(PropertyHint.Range, "0.1,1,0.05")] public float UntargetedRangeFraction { get; set; } = 0.6f;
-    /// <summary>Half-width of each broadside's firing arc, either side of straight out.</summary>
-    [Export(PropertyHint.Range, "5,90,1,degrees")] public float FiringArc { get; set; } = 35f;
-    /// <summary>How far the guns can swing toward a target inside the arc.</summary>
-    [Export(PropertyHint.Range, "0,45,0.5,degrees")] public float GunTraverse { get; set; } = 8f;
+    /// <summary>
+    /// Half-width of each broadside's firing arc, either side of straight out. The guns
+    /// can swing this far, so an enemy inside the arc can always be hit.
+    /// </summary>
+    [Export(PropertyHint.Range, "5,90,1,degrees")] public float FiringArc { get; set; } = 22f;
     /// <summary>Random scatter per ball.</summary>
     [Export(PropertyHint.Range, "0,10,0.1,degrees")] public float Spread { get; set; } = 1.2f;
 
@@ -84,6 +85,9 @@ public partial class ShipCannons : Node
 
     /// <summary>Direction straight out of the given side.</summary>
     public Vector3 SideDirection(BroadsideSide side) => Ship.Starboard * (int)side;
+
+    /// <summary>True when a hostile ship is inside this side's arc and in range of the current ammo.</summary>
+    public bool HasTargetInArc(BroadsideSide side) => FindTarget(side, out _, out _) != null;
 
     /// <summary>The nearest hostile ship inside this side's arc and within range of the current ammo.</summary>
     public ShipCombat? FindTarget(BroadsideSide side, out float distance, out float yawOffsetDegrees)
@@ -130,10 +134,11 @@ public partial class ShipCannons : Node
 
         float range;
         float aimYaw = 0f;
-        if (FindTarget(side, out float distance, out float offset) != null)
+        ShipCombat? target = FindTarget(side, out _, out _);
+        if (target != null)
         {
-            range = distance;
-            aimYaw = Mathf.Clamp(offset, -GunTraverse, GunTraverse);
+            (range, float offset) = LeadTarget(side, target.Ship);
+            aimYaw = Mathf.Clamp(offset, -FiringArc, FiringArc);
         }
         else
         {
@@ -148,6 +153,32 @@ public partial class ShipCannons : Node
         else
             _starboardReload = 0f;
         return true;
+    }
+
+    /// <summary>
+    /// Range and angle (from straight out of this side) to where the target will be when
+    /// the shot arrives. Shot carries this ship's own motion, so that is allowed for too.
+    /// </summary>
+    private (float Range, float YawDegrees) LeadTarget(BroadsideSide side, ShipController target)
+    {
+        Vector3 origin = Ship.GlobalPosition;
+        Vector3 relativeVelocity = target.Forward * target.Speed - Ship.Forward * Ship.Speed;
+        Vector3 aimPoint = target.GlobalPosition;
+        for (int i = 0; i < 3; i++)
+        {
+            float distance = (aimPoint - origin).Length();
+            float flightTime = FlightTime(distance);
+            aimPoint = target.GlobalPosition + relativeVelocity * flightTime;
+        }
+        Vector3 to = (aimPoint - origin) with { Y = 0f };
+        float yaw = Mathf.RadToDeg(SideDirection(side).SignedAngleTo(to, Vector3.Up));
+        return (Mathf.Min(to.Length(), CurrentRange), yaw);
+    }
+
+    private float FlightTime(float range)
+    {
+        float elevation = BallisticElevation(range, MuzzleSpeed);
+        return range / Mathf.Max(1f, MuzzleSpeed * Mathf.Cos(elevation));
     }
 
     public override void _PhysicsProcess(double delta)
@@ -186,7 +217,9 @@ public partial class ShipCannons : Node
         Vector3 outward = SideDirection(shot.Side).Rotated(Vector3.Up, yaw);
         Vector3 direction = outward * Mathf.Cos(elevation) + Vector3.Up * Mathf.Sin(elevation);
 
-        Cannonball.Launch(this, shot.Ammo, muzzle, direction * MuzzleSpeed, Ship.GetRid(), Ship.Ocean);
+        // Shot carries the ship's own motion (and the lead above allows for it).
+        Vector3 velocity = direction * MuzzleSpeed + Ship.Forward * Ship.Speed;
+        Cannonball.Launch(this, shot.Ammo, muzzle, velocity, Ship.GetRid(), Ship.Ocean);
         CombatEffects.GunSmoke(this, muzzle + outward * 1.5f, outward);
     }
 

@@ -20,10 +20,23 @@ public partial class SailingHud : Control
 
     private const float MetresPerSecondToKnots = 1.943844f;
 
+    private float _hitFlash;
+    private float _lastHull = -1f;
+
     public override void _Process(double delta)
     {
         if (Ship == null)
             return;
+
+        // Flash when our hull loses strength, so incoming fire is obvious.
+        ShipCombat? own = Cannons?.Combat;
+        if (own != null)
+        {
+            if (_lastHull >= 0f && own.Hull < _lastHull - 0.01f)
+                _hitFlash = 1f;
+            _lastHull = own.Hull;
+        }
+        _hitFlash = Mathf.Max(0f, _hitFlash - TimeAcceleration.Unscaled(delta) * 1.2f);
 
         if (Readout != null)
         {
@@ -50,6 +63,19 @@ public partial class SailingHud : Control
     {
         if (Ship == null)
             return;
+
+        if (_hitFlash > 0f)
+        {
+            float a = _hitFlash;
+            Color red = new(0.85f, 0.1f, 0.05f, 0.35f * a);
+            float w = 26f;
+            DrawRect(new Rect2(0f, 0f, Size.X, w), red);
+            DrawRect(new Rect2(0f, Size.Y - w, Size.X, w), red);
+            DrawRect(new Rect2(0f, 0f, w, Size.Y), red);
+            DrawRect(new Rect2(Size.X - w, 0f, w, Size.Y), red);
+            DrawString(ThemeDB.FallbackFont, new Vector2(Size.X * 0.5f - 70f, 70f), "TAKING FIRE",
+                HorizontalAlignment.Left, -1, 26, new Color(1f, 0.85f, 0.8f, a));
+        }
 
         Vector2 centre = new(CompassRadius + 24f, Size.Y - CompassRadius - 24f);
         DrawCircle(centre, CompassRadius, new Color(0f, 0f, 0f, 0.35f));

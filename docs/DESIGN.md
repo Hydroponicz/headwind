@@ -75,12 +75,18 @@ career.
 **Ship combat** (same sandbox; two enemy sloops spawn to the south-east):
 - Broadsides fire all guns down the hull in a quick ripple, then reload (6 s with full
   crew, up to 2.5x slower as crew is lost).
-- Guns are fixed to the side with 8° of traverse. A ship inside a side's 35° arc is
-  auto-ranged; otherwise shot falls at 60 % of range.
+- Each side's firing arc is ±22°, and the guns can swing across all of it, so an enemy
+  inside the arc can always be hit. Aim is automatic: it ranges and leads a moving
+  target. Shot carries the firing ship's own motion. With no target in the arc, shot
+  falls at 60 % of range.
 - Ammo per ball: round shot 8 hull, 320 m; chain shot 11 sails, 224 m;
   grapeshot 3.5 crew, 144 m.
-- Sloops: 100 hull, 100 sails, 60 crew. A sinking ship settles, rolls over and is
-  removed; replacements respawn. The player is refloated at the start point.
+- Player sloop: 100 hull, 100 sails, 60 crew, 5 guns a side. Sandbox merchants: one at
+  a time, 90 hull, 30 crew, 3 guns a side, less accurate. A sinking ship settles, rolls
+  over and is removed; a replacement respawns. The player is refloated at the start.
+- Balance check (bot player, perfect reactions): beats one merchant 4/4 with 65–86 %
+  hull left; beats two merchants 2/4. Equal sloops: 1-on-1 is about even; 1-on-2 is lost.
+- Red "taking fire" flash on the HUD when the player's hull is hit.
 - Firing arcs drawn on the water near enemies: they fill as guns reload and turn gold
   when an enemy is in the arc. Floating status above enemy ships.
 - Prototype enemy AI closes in, holds a broadside duel at about 170–200 m, and fires

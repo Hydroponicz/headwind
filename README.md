@@ -39,10 +39,11 @@ Select a node in the sandbox scene and change values in the Inspector while the 
 - **PlayerShip/Combat** and the enemy **Sloop** scene (`ShipCombat`): hull, sails,
   crew, how much crew loss slows reloading, how much sail damage slows the ship,
   sinking time.
-- **PlayerShip/Cannons** (`ShipCannons`): guns per side, range, firing arc, gun
-  traverse, scatter, reload time, muzzle speed.
+- **PlayerShip/Cannons** (`ShipCannons`): guns per side, range, firing arc, scatter,
+  reload time, muzzle speed.
 - **data/ammo/*.tres** (`AmmoType`): damage to hull, sails and crew per ball, range.
-- **CombatTestSpawner**: how many enemies, how far away they spawn, respawn delay.
+- **CombatTestSpawner**: how many enemies at once, their guns, crew, hull and accuracy,
+  how far away they spawn, respawn delay.
 - **TimeAcceleration**: speed-up multiplier and ramp time.
 - **Islands/Jamaica** (`GreyboxIsland`): coastline outline, peak height, ridge
   profile, slow-zone margin. It regenerates when the scene loads.
