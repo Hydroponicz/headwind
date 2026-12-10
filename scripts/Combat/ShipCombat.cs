@@ -18,6 +18,8 @@ public partial class ShipCombat : Node
 
     [Signal] public delegate void DamagedEventHandler();
     [Signal] public delegate void SunkEventHandler();
+    [Signal] public delegate void StruckEventHandler();
+    [Signal] public delegate void CapturedEventHandler();
 
     /// <summary>Ships on different teams fight each other. The player is team 0.</summary>
     [Export] public int Team { get; set; }
@@ -51,7 +53,13 @@ public partial class ShipCombat : Node
     public int Crew => Mathf.CeilToInt(_crew);
     public bool IsSinking { get; private set; }
     public bool IsSunk { get; private set; }
-    public bool CanFight => !IsSinking && !IsSunk;
+    /// <summary>Has surrendered: stops fighting, heaves to, and can be boarded without a fight.</summary>
+    public bool HasStruck { get; private set; }
+    public bool IsCaptured { get; private set; }
+    public bool CanFight => !IsSinking && !IsSunk && !HasStruck && !IsCaptured;
+
+    /// <summary>Overall fighting strength, for surrender decisions: crew, weighted by hull.</summary>
+    public float Strength => _crew * (0.4f + 0.6f * HullFraction);
 
     public float HullFraction => Hull / MaxHull;
     public float SailFraction => Sails / MaxSails;
@@ -62,6 +70,7 @@ public partial class ShipCombat : Node
     public ShipController Ship { get; private set; } = null!;
 
     private float _crew;
+    private MeshInstance3D? _flag;
     private float _sinkTime;
     private Area3D? _slowZone;
     private Label3D? _label;
@@ -121,7 +130,11 @@ public partial class ShipCombat : Node
         _crew = MaxCrew;
         IsSinking = false;
         IsSunk = false;
+        HasStruck = false;
+        IsCaptured = false;
         _sinkTime = 0f;
+        _flag?.QueueFree();
+        _flag = null;
         if (Ship != null)
         {
             Ship.Disabled = false;
@@ -147,6 +160,42 @@ public partial class ShipCombat : Node
 
         if (Hull <= 0f)
             StartSinking();
+    }
+
+    /// <summary>Set crew directly (boarding casualties).</summary>
+    public void SetCrew(float crew) => _crew = Mathf.Clamp(crew, 0f, MaxCrew);
+
+    /// <summary>Surrender: stop fighting, take in sail, show a white flag.</summary>
+    public void StrikeColours()
+    {
+        if (HasStruck || IsSinking || IsSunk)
+            return;
+        HasStruck = true;
+        Ship.Disabled = true;
+        while (Ship.SailSetting > 0)
+            Ship.LowerSail();
+        if (Ship.Hull != null)
+        {
+            _flag = new MeshInstance3D
+            {
+                Name = "WhiteFlag",
+                Mesh = new BoxMesh { Size = new Vector3(0.1f, 2.2f, 3.2f), Material = new StandardMaterial3D { AlbedoColor = Colors.White, Roughness = 1f } },
+                Position = new Vector3(0f, 19.5f, 2.5f + 1.6f),
+            };
+            Ship.Hull.AddChild(_flag);
+        }
+        EmitSignal(SignalName.Struck);
+    }
+
+    /// <summary>Taken by boarding (or boarded after striking).</summary>
+    public void Capture()
+    {
+        if (IsCaptured)
+            return;
+        HasStruck = true;
+        IsCaptured = true;
+        Ship.Disabled = true;
+        EmitSignal(SignalName.Captured);
     }
 
     private void StartSinking()
@@ -186,9 +235,10 @@ public partial class ShipCombat : Node
             return;
 
         _label.Visible = !IsSunk;
-        _label.Modulate = IsSinking ? new Color(1f, 0.5f, 0.4f) : Colors.White;
-        _label.Text = IsSinking
-            ? $"{DisplayName}\nSinking"
+        _label.Modulate = IsSinking ? new Color(1f, 0.5f, 0.4f) : HasStruck ? new Color(0.85f, 0.95f, 1f) : Colors.White;
+        _label.Text = IsSinking ? $"{DisplayName}\nSinking"
+            : IsCaptured ? $"{DisplayName}\nCaptured"
+            : HasStruck ? $"{DisplayName}\nStruck her colours\nBoard to take her"
             : $"{DisplayName}\nHull {Bar(HullFraction)}\nSails {Bar(SailFraction)}\nCrew {Crew}";
     }
 

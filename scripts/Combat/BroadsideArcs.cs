@@ -41,7 +41,7 @@ public partial class BroadsideArcs : MeshInstance3D
     public override void _Process(double delta)
     {
         _mesh.ClearSurfaces();
-        if (Cannons?.Combat == null || !Cannons.Combat.CanFight || !EnemyNear())
+        if (Cannons?.Combat == null || !Cannons.Combat.CanFight || Cannons.Ship.Disabled || !EnemyNear())
             return;
 
         _mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);

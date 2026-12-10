@@ -35,6 +35,9 @@ career.
 | Aiming | Broadsides: one fire button per side. Elevation is automatic for range; the player lines the ship up. |
 | Damage model | Hull (sinks the ship), sails (slows it), crew (slows reloading, weakens boarding) |
 | Ammunition | Round shot (hull), chain shot (sails), grapeshot (crew) |
+| Boarding: start | Get within about 40 m, roughly match speed, press Board. Crew throw grapples and haul the target alongside, then board. |
+| Boarding: fight | Hack-and-slash melee: the player's captain and crew against the enemy crew, with a duel against the enemy captain during the battle |
+| Surrender | Ships can strike their colours |
 | Core loop (v1) | Sail → recruit crew → fight and board ships → loot → sell. More is added as we design it. |
 
 ## Open questions
@@ -44,9 +47,10 @@ career.
 - Sailing: how many sail settings (prototype uses furled / half / full), and the tuning.
 - Encounter density: target of something to see or decide every 60–90 seconds at sea.
 - Recruiting: where and how crew are recruited, and what crew size affects.
-- Boarding: how it starts (crew/hull thresholds? grappling range?) and what the player controls.
+- Boarding: what a captured ship gives (cargo, the ship itself, crew who join), and what
+  happens after losing a boarding fight.
 - Ammunition supply: unlimited (prototype) or bought and carried as cargo?
-- Enemy behaviour: when ships flee, surrender, or fight to the end.
+- Enemy behaviour: when ships flee, surrender (prototype rule below), or fight to the end.
 - Loot and selling: cargo types, prices, which ports buy what.
 - Later additions to the loop (factions, ports and taverns, long-term goals, aging).
 - Camera mode for each activity.
@@ -93,6 +97,33 @@ career.
   when the player is in its arc.
 - Enemies within 600 m stop time acceleration. The camera pulls back while enemies are
   within 500 m.
+
+**Boarding** (same sandbox):
+- Within 40 m of an enemy and within 4 m/s of her speed, the HUD offers "[F] Board!"
+  (otherwise "Match her speed to board"). Grapples fly and she is hauled alongside over
+  3 s, 9 m centre to centre. Both ships stop and sit level while lashed together.
+- A ship that has struck her colours is taken without a fight. Otherwise the camera moves
+  in behind the player's captain and both crews fight across the two decks (planks
+  across the gap, invisible rails so nobody falls in).
+- Each fighter on deck stands for 5 sailors; at most 10 per side on deck, the fallen
+  replaced from below every 1.5 s until that side's crew runs out. The player's 60 crew
+  gives 12 fighters; a 30-crew merchant gives 6. Losses come off both ships' crew.
+- Melee: light attack 14 damage (a 3-hit combo ends with a 22-damage blow), heavy 34
+  damage with a slow, glowing wind-up that breaks a block. Block (front only) takes
+  10 % of a light hit. Dodge is a quick dash that avoids hits. Light hits stagger crew,
+  not captains. Soft lock-on turns your swings toward the nearest enemy in front.
+- Health: player captain 220, enemy captain 160, crew 60.
+- The enemy captain goes for the player's captain (the duel). Your crew fight their crew
+  and leave their captain to you; once his crew are beaten they stand round the duel.
+  At most 2 enemies attack the player at once.
+- Drop their captain: she strikes and is captured (the prize drifts for 15 s and a new
+  merchant appears). Lose your captain: you're thrown back, the ships separate, and
+  you can try again.
+- Surrender: every 2 s a beaten enemy (hull under 35 %, crew down to 40 % or less, or
+  sails under 25 %) facing a player at least 1.2x as strong has a 35 % chance to strike
+  her colours. A struck ship stops, takes in sail and flies a white flag.
+- Simulated fights (AI playing the player's captain, vs a merchant): 3 of 4 won, 14–24 s
+  each, costing 0–20 crew.
 
 Every number above is a starting value for tuning, not a design decision.
 

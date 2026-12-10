@@ -23,6 +23,12 @@ public partial class EnemyShipAI : Node
     private ShipController _ship = null!;
     private ShipCannons? _cannons;
     private ShipCombat? _combat;
+    /// <summary>Chance, checked every 2 s, that a beaten ship strikes its colours.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float SurrenderChance { get; set; } = 0.35f;
+    /// <summary>The player must be this many times stronger before surrender is considered.</summary>
+    [Export(PropertyHint.Range, "1,5,0.05")] public float SurrenderStrengthRatio { get; set; } = 1.2f;
+
+    private float _surrenderCheck = 2f;
     private float _portInArc;
     private float _starboardInArc;
 
@@ -39,12 +45,25 @@ public partial class EnemyShipAI : Node
             return;
 
         float dt = (float)delta;
+        if (_ship.Disabled)
+            return; // grappled, or otherwise held
         var target = GetTree().GetFirstNodeInGroup(PlayerGroup) as ShipController;
         ShipCombat? targetCombat = ShipCombat.Of(target);
         if (target == null || targetCombat is not { CanFight: true })
         {
             _ship.SteerInput = 0f;
             return;
+        }
+
+        _surrenderCheck -= dt;
+        if (_surrenderCheck <= 0f)
+        {
+            _surrenderCheck = 2f;
+            if (ShouldSurrender(targetCombat) && GD.Randf() < SurrenderChance)
+            {
+                _combat!.StrikeColours();
+                return;
+            }
         }
 
         while (_ship.SailSetting < _ship.SailSettings.Length - 1)
@@ -84,6 +103,16 @@ public partial class EnemyShipAI : Node
             _portInArc = TryFire(BroadsideSide.Port, targetCombat, _portInArc, dt);
             _starboardInArc = TryFire(BroadsideSide.Starboard, targetCombat, _starboardInArc, dt);
         }
+    }
+
+    private bool ShouldSurrender(ShipCombat player)
+    {
+        if (_combat == null)
+            return false;
+        bool beaten = _combat.HullFraction < 0.35f
+            || _combat.Crew <= _combat.MaxCrew * 0.4f
+            || _combat.SailFraction < 0.25f;
+        return beaten && player.Strength >= _combat.Strength * SurrenderStrengthRatio;
     }
 
     private float TryFire(BroadsideSide side, ShipCombat target, float timeInArc, float dt)

@@ -98,6 +98,9 @@ public partial class ShipController : CharacterBody3D
     /// <summary>A disabled ship ignores its driver and loses way (sinking, struck colours).</summary>
     public bool Disabled { get; set; }
 
+    /// <summary>Hold the hull level and still (ships lashed together for boarding).</summary>
+    public bool HoldPoseLevel { get; set; }
+
     /// <summary>0 = afloat, 1 = gone under. Drives the sinking animation of the hull.</summary>
     public float SinkProgress { get; set; }
 
@@ -113,6 +116,9 @@ public partial class ShipController : CharacterBody3D
         if (SailRig != null)
             SailRig.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
     }
+
+    /// <summary>Stop dead (grapples bite, or a struck ship heaving to).</summary>
+    public void Halt() => Speed = 0f;
 
     public void RaiseSail() => SailSetting = Mathf.Min(SailSetting + 1, SailSettings.Length - 1);
 
@@ -186,6 +192,13 @@ public partial class ShipController : CharacterBody3D
         height -= sink * sink * 16f;
         roll += sink * 1.1f;
         pitch -= sink * 0.35f;
+
+        if (HoldPoseLevel)
+        {
+            height = 0f;
+            pitch = 0f;
+            roll = 0f;
+        }
 
         float t = 1f - Mathf.Exp(-PoseSharpness * dt);
         Hull.Position = Hull.Position with { Y = Mathf.Lerp(Hull.Position.Y, height, t) };

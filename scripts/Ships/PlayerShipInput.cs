@@ -23,6 +23,11 @@ public partial class PlayerShipInput : Node
     {
         if (_ship == null)
             return;
+        if (_ship.Disabled)
+        {
+            _ship.SteerInput = 0f;
+            return; // boarding, or sinking: the helm isn't ours
+        }
 
         _ship.SteerInput = Input.GetAxis("steer_left", "steer_right");
 

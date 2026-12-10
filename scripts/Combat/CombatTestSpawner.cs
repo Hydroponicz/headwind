@@ -29,6 +29,8 @@ public partial class CombatTestSpawner : Node
     [ExportGroup("")]
     [Export(PropertyHint.Range, "100,3000,10,suffix:m")] public float SpawnDistance { get; set; } = 700f;
     [Export(PropertyHint.Range, "0,60,0.5,suffix:s")] public float RespawnDelay { get; set; } = 6f;
+    /// <summary>How long a captured ship stays before it leaves and a new one spawns.</summary>
+    [Export(PropertyHint.Range, "0,120,1,suffix:s")] public float PrizeLingerSeconds { get; set; } = 15f;
     /// <summary>Spawns stay in this direction from the player (compass), so they keep clear of Jamaica.</summary>
     [Export(PropertyHint.Range, "0,360,1,degrees")] public float SpawnBearing { get; set; } = 160f;
 
@@ -84,7 +86,16 @@ public partial class CombatTestSpawner : Node
 
         GetParent().AddChild(ship);
         if (combat != null)
+        {
             combat.Sunk += () => GetTree().CreateTimer(RespawnDelay).Timeout += SpawnEnemy;
+            // A captured prize sails off with a prize crew after a while, and a new ship appears.
+            combat.Captured += () => GetTree().CreateTimer(PrizeLingerSeconds).Timeout += () =>
+            {
+                if (IsInstanceValid(ship))
+                    ship.QueueFree();
+                SpawnEnemy();
+            };
+        }
     }
 
     private void OnPlayerSunk()

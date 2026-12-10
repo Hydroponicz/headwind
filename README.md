@@ -23,6 +23,19 @@ Built with Godot 4.7.2 (.NET / C#). Design decisions live in [docs/DESIGN.md](do
 | Orbit camera | Hold right mouse and drag | Right stick |
 | Zoom | Mouse wheel | — |
 
+**Boarding** (close to within 40 m of an enemy at about her speed):
+
+| Action | Keyboard / mouse | Controller |
+|---|---|---|
+| Board | F | A |
+| Move (relative to camera) | W A S D | Left stick |
+| Light attack (press again for a 3-hit combo) | Left mouse | X |
+| Heavy attack (slow, breaks a guard) | Right mouse | Y |
+| Block (hold) | Shift | LB |
+| Dodge | Space | B |
+| Camera | Mouse | Right stick |
+| Free / capture the mouse | Esc | — |
+
 ## Tuning sailing
 
 Select a node in the sandbox scene and change values in the Inspector while the game runs:
@@ -48,11 +61,16 @@ Select a node in the sandbox scene and change values in the Inspector while the 
 - **Islands/Jamaica** (`GreyboxIsland`): coastline outline, peak height, ridge
   profile, slow-zone margin. It regenerates when the scene loads.
 - **SailingCamera**: distance, pitch, sensitivity, follow speed and auto-recentre.
+- **PlayerShip/Boarding** (`BoardingController`): boarding range, speed matching,
+  grapple time, sailors per fighter on deck, fighters on deck at once, reinforcement
+  delay, captain and crew health. Attack damage, reach and timing are static values at
+  the top of `scripts/Boarding/Fighter.cs`; AI reaction chances are in `FighterAI.cs`.
+- **BoardingCamera**: distance, height, pitch, sensitivity, blend time from the sailing camera.
 
 ## Layout
 
 ```
-scripts/   C# code, by system (Ocean, World, Ships, Combat, Cameras, UI)
+scripts/   C# code, by system (Ocean, World, Ships, Combat, Boarding, Cameras, UI)
 data/      Game data resources (ammo types)
 scenes/    Scenes (ships/, sandbox/)
 shaders/   Shaders

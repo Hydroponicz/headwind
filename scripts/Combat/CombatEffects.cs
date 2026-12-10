@@ -20,6 +20,11 @@ public static class CombatEffects
         Burst(context, at, new Color(0.85f, 0.85f, 0.82f, 0.75f), amount: 10, size: 2.2f,
             direction: outward, spreadDegrees: 25f, speedMin: 2f, speedMax: 6f, lifetime: 3f, gravity: 0.6f, fade: true);
 
+    public static void Sparks(Node context, Vector3 at, bool blocked) =>
+        Burst(context, at, blocked ? new Color(1f, 0.9f, 0.5f) : new Color(0.75f, 0.08f, 0.06f),
+            amount: blocked ? 10 : 8, size: blocked ? 0.08f : 0.12f, direction: Vector3.Up, spreadDegrees: 90f,
+            speedMin: 2f, speedMax: 5f, lifetime: 0.4f, gravity: -9.8f);
+
     public static void Dust(Node context, Vector3 at) =>
         Burst(context, at, new Color(0.55f, 0.5f, 0.38f), amount: 16, size: 0.8f,
             direction: Vector3.Up, spreadDegrees: 60f, speedMin: 3f, speedMax: 7f, lifetime: 1.2f, gravity: -6f);

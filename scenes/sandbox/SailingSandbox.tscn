@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://scripts/Ships/PlayerShipInput.cs" id="11_input"]
 [ext_resource type="Script" path="res://scripts/Combat/BroadsideArcs.cs" id="12_arcs"]
 [ext_resource type="Script" path="res://scripts/Combat/CombatTestSpawner.cs" id="13_spawner"]
+[ext_resource type="Script" path="res://scripts/Boarding/BoardingController.cs" id="14_boarding"]
+[ext_resource type="Script" path="res://scripts/Cameras/BoardingCamera.cs" id="15_boardcam"]
+[ext_resource type="Script" path="res://scripts/UI/BoardingHud.cs" id="16_boardhud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.3, 0.52, 0.8, 1)
@@ -86,6 +89,11 @@ ShowStatusLabel = false
 script = ExtResource("12_arcs")
 Cannons = NodePath("../Cannons")
 
+[node name="Boarding" type="Node" parent="PlayerShip" node_paths=PackedStringArray("BoardingCamera", "SailingCamera")]
+script = ExtResource("14_boarding")
+BoardingCamera = NodePath("../../BoardingCamera")
+SailingCamera = NodePath("../../SailingCamera")
+
 [node name="CombatTestSpawner" type="Node" parent="." node_paths=PackedStringArray("Player", "Ocean", "Wind")]
 script = ExtResource("13_spawner")
 EnemyScene = ExtResource("5_sloop")
@@ -104,6 +112,15 @@ current = true
 near = 0.5
 fov = 60.0
 far = 12000.0
+
+[node name="BoardingCamera" type="Node3D" parent="." node_paths=PackedStringArray("Camera")]
+script = ExtResource("15_boardcam")
+Camera = NodePath("Camera3D")
+
+[node name="Camera3D" type="Camera3D" parent="BoardingCamera"]
+near = 0.1
+far = 12000.0
+fov = 70.0
 
 [node name="TimeAcceleration" type="Node" parent="." node_paths=PackedStringArray("PlayerShip")]
 script = ExtResource("9_time")
@@ -184,3 +201,15 @@ offset_right = 420.0
 offset_bottom = 290.0
 theme_override_font_sizes/font_size = 18
 text = "Speed"
+
+[node name="BoardingHud" type="Control" parent="HUD" node_paths=PackedStringArray("Boarding", "SailingHud")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("16_boardhud")
+Boarding = NodePath("../../PlayerShip/Boarding")
+SailingHud = NodePath("../SailingHud")
