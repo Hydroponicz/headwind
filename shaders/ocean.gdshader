@@ -4,13 +4,19 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
-const int MAX_WAVES = 8;
+const int MAX_WAVES = 16;
 const float GRAVITY = 9.81;
 
 // Per wave: x, y = travel direction, z = steepness, w = wavenumber k. Set from C#.
 uniform vec4 waves[MAX_WAVES];
+// Per wave: x = phase offset, y = angular frequency.
+uniform vec4 wave_extra[MAX_WAVES];
 uniform int wave_count = 0;
 uniform float ocean_time = 0.0;
+// Wave groups (sets): x, y = direction, z = wavenumber, w = angular speed.
+uniform vec4 group_a;
+uniform vec4 group_b;
+uniform float group_strength = 0.0;
 
 group_uniforms distance;
 // Each wave flattens out between these many wavelengths from the mesh centre, where
@@ -32,8 +38,13 @@ group_uniforms;
 group_uniforms detail;
 uniform sampler2D detail_normal_a : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D detail_normal_b : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform float detail_scale_a = 38.0;
-uniform float detail_scale_b = 13.0;
+// Odd, unrelated scales and a rotation on the second layer so the tiling never lines up.
+uniform float detail_scale_a = 61.0;
+uniform float detail_scale_b = 17.3;
+uniform float detail_rotation_b = 0.63;
+// Very large patches where the ripples are stronger or calmer, like gusts on the water.
+uniform float gust_patch_scale = 530.0;
+uniform float gust_patch_strength : hint_range(0.0, 1.0) = 0.6;
 uniform vec2 detail_drift_a = vec2(0.9, 0.4);
 uniform vec2 detail_drift_b = vec2(-0.5, 0.7);
 uniform float detail_strength : hint_range(0.0, 2.0) = 0.45;
@@ -53,10 +64,22 @@ varying float v_height;
 varying float v_crest;
 varying float v_centre_dist;
 
+// Must match OceanSurface.Band() and GroupEnvelope() in C#.
+float band(vec4 g, vec2 p, float offset) {
+	float along = dot(g.xy, p) * g.z;
+	float across = dot(vec2(-g.y, g.x), p) * g.z;
+	return sin(along + 1.3 * sin(across * 0.41 + 0.7) - g.w * ocean_time + offset);
+}
+
+float group_envelope(vec2 p) {
+	return 1.0 + group_strength * 0.5 * (band(group_a, p, 0.0) + band(group_b, p, 1.7));
+}
+
 void vertex() {
 	vec2 centre = MODEL_MATRIX[3].xz;
 	vec2 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	float dist = length(p - centre);
+	float envelope = group_envelope(p);
 
 	vec3 offset = vec3(0.0);
 	vec3 tangent = vec3(1.0, 0.0, 0.0);
@@ -72,10 +95,9 @@ void vertex() {
 		float k = w.w;
 		float wavelength = TAU / k;
 		float fade = 1.0 - smoothstep(wavelength * wave_fade_start, wavelength * wave_fade_end, dist);
-		float steep = w.z * fade;
+		float steep = w.z * fade * envelope;
 		float a = steep / k;
-		float c = sqrt(GRAVITY / k);
-		float f = k * dot(d, p) - k * c * ocean_time;
+		float f = k * dot(d, p) - wave_extra[i].y * ocean_time + wave_extra[i].x;
 		float s = sin(f);
 		float co = cos(f);
 
@@ -102,9 +124,14 @@ vec2 detail_slope(sampler2D tex, vec2 uv) {
 void fragment() {
 	// Small ripples: two scrolling normal maps, faded out with distance to avoid shimmer.
 	float detail_fade = 1.0 - smoothstep(detail_fade_distance * 0.3, detail_fade_distance, v_centre_dist);
+	float cr = cos(detail_rotation_b);
+	float sr = sin(detail_rotation_b);
+	vec2 rotated = mat2(vec2(cr, sr), vec2(-sr, cr)) * v_world.xz;
 	vec2 slope = detail_slope(detail_normal_a, v_world.xz / detail_scale_a + detail_drift_a * ocean_time / detail_scale_a)
-		+ detail_slope(detail_normal_b, v_world.xz / detail_scale_b + detail_drift_b * ocean_time / detail_scale_b);
-	vec3 n = normalize(v_world_normal + vec3(slope.x, 0.0, slope.y) * detail_strength * detail_fade);
+		+ detail_slope(detail_normal_b, rotated / detail_scale_b + detail_drift_b * ocean_time / detail_scale_b);
+	float gust = texture(foam_noise, v_world.xz / gust_patch_scale + vec2(0.004, 0.002) * ocean_time).r;
+	float gust_mul = mix(1.0, 0.4 + 1.2 * gust, gust_patch_strength);
+	vec3 n = normalize(v_world_normal + vec3(slope.x, 0.0, slope.y) * detail_strength * detail_fade * gust_mul);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 
 	// Body colour: darker in troughs, lighter toward crests.
@@ -117,12 +144,12 @@ void fragment() {
 
 	// Broken-up foam on the steepest crests.
 	float foam_mask = clamp((v_crest - foam_start) * foam_sharpness, 0.0, 1.0);
-	float breakup = texture(foam_noise, v_world.xz / foam_noise_scale + vec2(0.03, 0.02) * ocean_time).r;
+	float breakup = texture(foam_noise, rotated / foam_noise_scale + vec2(0.03, 0.02) * ocean_time).r;
 	float foam = clamp(foam_mask * 1.6 - (1.0 - breakup), 0.0, 1.0);
 
 	ALBEDO = mix(water, foam_color, foam);
 	EMISSION = scatter_color * scatter * scatter_strength * (1.0 - foam) * 0.25;
-	ROUGHNESS = mix(roughness_value, 0.85, foam);
+	ROUGHNESS = mix(roughness_value * mix(1.0, 0.5 + gust, gust_patch_strength), 0.85, foam);
 	METALLIC = 0.0;
 	SPECULAR = 0.35;
 }

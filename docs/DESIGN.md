@@ -49,7 +49,9 @@ career.
 
 **Sailing sandbox** (`scenes/sandbox/SailingSandbox.tscn`), grey-box:
 - Gerstner-wave ocean. One wave definition drives both the shader and CPU height
-  queries, so the hull rides the visible water.
+  queries, so the hull rides the visible water. Waves are generated from a sea state
+  (14 waves, 7–150 m, spread around the wind, random phases, slowly travelling wave
+  sets) so the pattern doesn't visibly repeat. Weather can drive the sea state later.
 - Wind system with a slowly drifting direction and strength.
 - Arcade ship: direct steering, stepped sails, speed by angle to the wind via an
   editable curve (wind behind 85 %, best on a broad reach 100 %, beam reach 95 %,

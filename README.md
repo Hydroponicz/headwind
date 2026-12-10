@@ -28,8 +28,11 @@ Select a node in the sandbox scene and change values in the Inspector while the 
   rates, and the **Wind Speed Curve** (speed by angle to the wind; left = wind
   behind, right = sailing into it).
 - **Wind** (`WindSystem`): base direction and strength, and how much they drift.
-- **Ocean** (`OceanSurface`): the list of waves (direction, length, steepness).
-  The water material has colour and foam settings.
+- **Ocean** (`OceanSurface`), *Sea State* group: number of waves, longest and
+  shortest wavelength, direction spread, overall roughness, how strongly waves come in
+  sets, and a seed for a different random sea. Waves travel downwind from the Wind
+  node's base direction. The water material (`shaders/ocean_material.tres`) has
+  colour, ripple, gust-patch and foam settings.
 - **TimeAcceleration**: speed-up multiplier and ramp time.
 - **Islands/Jamaica** (`GreyboxIsland`): coastline outline, peak height, ridge
   profile, slow-zone margin. It regenerates when the scene loads.

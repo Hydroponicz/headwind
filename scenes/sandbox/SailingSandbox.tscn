@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/Ocean/OceanSurface.cs" id="1_ocean"]
-[ext_resource type="Script" path="res://scripts/Ocean/OceanWave.cs" id="2_wave"]
 [ext_resource type="Material" path="res://shaders/ocean_material.tres" id="3_ocean_mat"]
 [ext_resource type="Script" path="res://scripts/World/WindSystem.cs" id="4_wind"]
 [ext_resource type="PackedScene" path="res://scenes/ships/Sloop.tscn" id="5_sloop"]
@@ -36,36 +35,6 @@ fog_sky_affect = 0.0
 _data = [Vector2(0, 0.15), 0.0, 0.0, 0, 0, Vector2(0.15, 0.35), 0.0, 0.0, 0, 0, Vector2(0.45, 0.45), 0.0, 0.0, 0, 0, Vector2(0.65, 0.55), 0.0, 0.0, 0, 0, Vector2(0.82, 1), 0.0, 0.0, 0, 0, Vector2(0.95, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
 point_count = 7
 
-[sub_resource type="Resource" id="Wave_swell"]
-script = ExtResource("2_wave")
-DirectionDegrees = 250.0
-Wavelength = 160.0
-Steepness = 0.08
-
-[sub_resource type="Resource" id="Wave_1"]
-script = ExtResource("2_wave")
-DirectionDegrees = 240.0
-Wavelength = 90.0
-Steepness = 0.16
-
-[sub_resource type="Resource" id="Wave_2"]
-script = ExtResource("2_wave")
-DirectionDegrees = 215.0
-Wavelength = 52.0
-Steepness = 0.14
-
-[sub_resource type="Resource" id="Wave_3"]
-script = ExtResource("2_wave")
-DirectionDegrees = 265.0
-Wavelength = 31.0
-Steepness = 0.12
-
-[sub_resource type="Resource" id="Wave_4"]
-script = ExtResource("2_wave")
-DirectionDegrees = 230.0
-Wavelength = 18.0
-Steepness = 0.09
-
 [sub_resource type="PlaneMesh" id="Mesh_ocean"]
 size = Vector2(2000, 2000)
 subdivide_width = 199
@@ -85,9 +54,9 @@ directional_shadow_max_distance = 400.0
 [node name="Wind" type="Node" parent="."]
 script = ExtResource("4_wind")
 
-[node name="Ocean" type="Node3D" parent="." node_paths=PackedStringArray("FollowTarget", "Surface")]
+[node name="Ocean" type="Node3D" parent="." node_paths=PackedStringArray("Wind", "FollowTarget", "Surface")]
 script = ExtResource("1_ocean")
-Waves = [SubResource("Wave_swell"), SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4")]
+Wind = NodePath("../Wind")
 FollowTarget = NodePath("../SailingCamera")
 Surface = NodePath("Surface")
 
