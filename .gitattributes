@@ -1,0 +1,4 @@
+# Normalize line endings
+* text=auto eol=lf
+*.cs text diff=csharp
+*.bat text eol=crlf

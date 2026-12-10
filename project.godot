@@ -1,0 +1,17 @@
+; Engine configuration file.
+; Godot rewrites this file when you change Project Settings in the editor.
+
+config_version=5
+
+[application]
+
+config/name="Headwind"
+config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+
+[dotnet]
+
+project/assembly_name="Headwind"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
