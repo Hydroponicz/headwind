@@ -41,6 +41,8 @@ mesh = SubResource("Mesh_hill")
 shape = SubResource("Shape_island")
 
 [node name="SlowZone" type="Area3D" parent="." groups=["time_slow_zone"]]
+collision_layer = 0
+collision_mask = 2
 monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="SlowZone"]

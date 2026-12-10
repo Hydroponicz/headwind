@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AmmoType" format=3]
+
+[ext_resource type="Script" path="res://scripts/Combat/AmmoType.cs" id="1_ammo"]
+
+[resource]
+script = ExtResource("1_ammo")
+DisplayName = "Grapeshot"
+HullDamage = 1
+SailDamage = 2
+CrewDamage = 3.5
+RangeMultiplier = 0.45
+BallColor = Color(0.3, 0.3, 0.32, 1)
+BallRadius = 0.25

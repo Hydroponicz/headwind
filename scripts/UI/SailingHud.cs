@@ -1,4 +1,5 @@
 using Godot;
+using Headwind.Combat;
 using Headwind.Ships;
 using Headwind.World;
 
@@ -14,6 +15,7 @@ public partial class SailingHud : Control
     [Export] public WindSystem? Wind { get; set; }
     [Export] public Label? Readout { get; set; }
     [Export] public TimeAcceleration? Time { get; set; }
+    [Export] public ShipCannons? Cannons { get; set; }
     [Export(PropertyHint.Range, "20,200,1")] public float CompassRadius { get; set; } = 60f;
 
     private const float MetresPerSecondToKnots = 1.943844f;
@@ -38,7 +40,8 @@ public partial class SailingHud : Control
                 $"Heading {heading:000}°\n" +
                 $"Wind    {PointOfSail(Ship.WindAngle01)}" +
                 (Wind != null ? $"  from {Wind.FromDegrees:000}°  x{Wind.Strength:0.00}" : "") +
-                TimeLine();
+                TimeLine() +
+                CombatLines();
         }
         QueueRedraw();
     }
@@ -77,6 +80,25 @@ public partial class SailingHud : Control
         Vector2 side = new(-dir.Y, dir.X);
         DrawLine(tip, tip - dir * 12f + side * 7f, color, width);
         DrawLine(tip, tip - dir * 12f - side * 7f, color, width);
+    }
+
+    private string CombatLines()
+    {
+        ShipCombat? combat = Cannons?.Combat;
+        if (Cannons == null || combat == null)
+            return "";
+        if (combat.IsSinking)
+            return "\n\nYOUR SHIP IS SINKING";
+        return
+            $"\n\nHull    {combat.HullFraction:P0}   Sails {combat.SailFraction:P0}   Crew {combat.Crew}" +
+            $"\nAmmo    {Cannons.CurrentAmmo?.DisplayName ?? "-"}  ({Cannons.CurrentRange:0} m)" +
+            $"\nPort    {Gun(BroadsideSide.Port)}   Starboard {Gun(BroadsideSide.Starboard)}";
+    }
+
+    private string Gun(BroadsideSide side)
+    {
+        float p = Cannons!.ReloadProgress(side);
+        return p >= 1f ? "READY" : $"{p:P0}";
     }
 
     private string TimeLine()

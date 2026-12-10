@@ -31,6 +31,10 @@ career.
 | Travel time targets | Neighbouring major ports about 7 min at normal speed (about 2 min sped up); whole map about 50 min (about 13 min sped up) |
 | Time acceleration | Hold to speed up time at sea (×4). Refused near land, ports and other ships. |
 | Weather and time of day | Planned. Not in the first prototype. |
+| Battle space | Seamless: fights happen where you are in the open world, with the same ship, controls and sea |
+| Aiming | Broadsides: one fire button per side. Elevation is automatic for range; the player lines the ship up. |
+| Damage model | Hull (sinks the ship), sails (slows it), crew (slows reloading, weakens boarding) |
+| Ammunition | Round shot (hull), chain shot (sails), grapeshot (crew) |
 | Core loop (v1) | Sail → recruit crew → fight and board ships → loot → sell. More is added as we design it. |
 
 ## Open questions
@@ -40,7 +44,9 @@ career.
 - Sailing: how many sail settings (prototype uses furled / half / full), and the tuning.
 - Encounter density: target of something to see or decide every 60–90 seconds at sea.
 - Recruiting: where and how crew are recruited, and what crew size affects.
-- Combat and boarding: what the player controls in each.
+- Boarding: how it starts (crew/hull thresholds? grappling range?) and what the player controls.
+- Ammunition supply: unlimited (prototype) or bought and carried as cargo?
+- Enemy behaviour: when ships flee, surrender, or fight to the end.
 - Loot and selling: cargo types, prices, which ports buy what.
 - Later additions to the loop (factions, ports and taverns, long-term goals, aging).
 - Camera mode for each activity.
@@ -65,6 +71,22 @@ career.
 - Grey-box Jamaica at 1:100 from the real coastline, with peaks up to 280 m
   (Blue Mountains in the east), collision, and a slow zone. Labels mark Port Royal,
   Montego Bay and the Blue Mountains.
+
+**Ship combat** (same sandbox; two enemy sloops spawn to the south-east):
+- Broadsides fire all guns down the hull in a quick ripple, then reload (6 s with full
+  crew, up to 2.5x slower as crew is lost).
+- Guns are fixed to the side with 8° of traverse. A ship inside a side's 35° arc is
+  auto-ranged; otherwise shot falls at 60 % of range.
+- Ammo per ball: round shot 8 hull, 320 m; chain shot 11 sails, 224 m;
+  grapeshot 3.5 crew, 144 m.
+- Sloops: 100 hull, 100 sails, 60 crew. A sinking ship settles, rolls over and is
+  removed; replacements respawn. The player is refloated at the start point.
+- Firing arcs drawn on the water near enemies: they fill as guns reload and turn gold
+  when an enemy is in the arc. Floating status above enemy ships.
+- Prototype enemy AI closes in, holds a broadside duel at about 170–200 m, and fires
+  when the player is in its arc.
+- Enemies within 600 m stop time acceleration. The camera pulls back while enemies are
+  within 500 m.
 
 Every number above is a starting value for tuning, not a design decision.
 

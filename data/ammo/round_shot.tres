@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AmmoType" format=3]
+
+[ext_resource type="Script" path="res://scripts/Combat/AmmoType.cs" id="1_ammo"]
+
+[resource]
+script = ExtResource("1_ammo")
+DisplayName = "Round shot"
+HullDamage = 8
+SailDamage = 1
+CrewDamage = 0.5
+RangeMultiplier = 1.0
+BallColor = Color(0.08, 0.08, 0.08, 1)
+BallRadius = 0.35

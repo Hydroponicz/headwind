@@ -17,6 +17,9 @@ Built with Godot 4.7.2 (.NET / C#). Design decisions live in [docs/DESIGN.md](do
 | Raise sail | W or ↑ | RB or D-pad up |
 | Lower sail | S or ↓ | LB or D-pad down |
 | Speed up time (hold, open sea only) | Space | Y |
+| Fire port broadside | Q | Left trigger |
+| Fire starboard broadside | E | Right trigger |
+| Next / previous ammo | R | D-pad right / left |
 | Orbit camera | Hold right mouse and drag | Right stick |
 | Zoom | Mouse wheel | — |
 
@@ -33,6 +36,13 @@ Select a node in the sandbox scene and change values in the Inspector while the 
   sets, and a seed for a different random sea. Waves travel downwind from the Wind
   node's base direction. The water material (`shaders/ocean_material.tres`) has
   colour, ripple, gust-patch and foam settings.
+- **PlayerShip/Combat** and the enemy **Sloop** scene (`ShipCombat`): hull, sails,
+  crew, how much crew loss slows reloading, how much sail damage slows the ship,
+  sinking time.
+- **PlayerShip/Cannons** (`ShipCannons`): guns per side, range, firing arc, gun
+  traverse, scatter, reload time, muzzle speed.
+- **data/ammo/*.tres** (`AmmoType`): damage to hull, sails and crew per ball, range.
+- **CombatTestSpawner**: how many enemies, how far away they spawn, respawn delay.
 - **TimeAcceleration**: speed-up multiplier and ramp time.
 - **Islands/Jamaica** (`GreyboxIsland`): coastline outline, peak height, ridge
   profile, slow-zone margin. It regenerates when the scene loads.
@@ -41,7 +51,8 @@ Select a node in the sandbox scene and change values in the Inspector while the 
 ## Layout
 
 ```
-scripts/   C# code, by system (Ocean, World, Ships, Cameras, UI)
+scripts/   C# code, by system (Ocean, World, Ships, Combat, Cameras, UI)
+data/      Game data resources (ammo types)
 scenes/    Scenes (ships/, sandbox/)
 shaders/   Shaders
 assets/    Art, audio, UI (Meshy output goes in assets/models)

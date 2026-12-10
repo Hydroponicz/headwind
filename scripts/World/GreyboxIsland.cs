@@ -123,7 +123,7 @@ public partial class GreyboxIsland : StaticBody3D
         AddGenerated(new CollisionShape3D { Name = "Collision", Shape = mesh.CreateTrimeshShape() });
 
         Rect2 zoneRect = BoundsOf(Outline).Grow(SlowZoneMargin);
-        var zone = new Area3D { Name = "SlowZone", Monitorable = false };
+        var zone = new Area3D { Name = "SlowZone", Monitorable = false, CollisionLayer = 0, CollisionMask = PhysicsLayers.Ships };
         zone.AddToGroup(TimeAcceleration.SlowZoneGroup);
         zone.AddChild(new CollisionShape3D
         {

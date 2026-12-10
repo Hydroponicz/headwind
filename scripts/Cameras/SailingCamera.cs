@@ -26,6 +26,9 @@ public partial class SailingCamera : Node3D
     [Export(PropertyHint.Range, "-30,30,1,degrees")] public float MaxPitch { get; set; } = 4f;
     /// <summary>The camera never goes lower than this above the water.</summary>
     [Export(PropertyHint.Range, "0,20,0.5,suffix:m")] public float MinHeightAboveWater { get; set; } = 3f;
+    /// <summary>Extra distance and height while hostile ships are near, so both sides of a fight fit in view.</summary>
+    [Export(PropertyHint.Range, "0,150,1,suffix:m")] public float CombatExtraDistance { get; set; } = 30f;
+    [Export(PropertyHint.Range, "50,3000,10,suffix:m")] public float CombatRadius { get; set; } = 500f;
 
     [ExportGroup("Control")]
     [Export(PropertyHint.Range, "0.01,1,0.01")] public float MouseSensitivity { get; set; } = 0.25f;
@@ -45,6 +48,7 @@ public partial class SailingCamera : Node3D
     private Vector3 _focus;
     private float _shipYawSmoothed;
     private bool _initialised;
+    private float _combatBlend;
 
     public override void _Ready()
     {
@@ -113,7 +117,8 @@ public partial class SailingCamera : Node3D
         float follow = 1f - Mathf.Exp(-FollowSharpness * dt);
         _focus = _focus.Lerp(targetXf.Origin, follow);
         _shipYawSmoothed = Mathf.LerpAngle(_shipYawSmoothed, shipYaw, follow);
-        _distanceSmoothed = Mathf.Lerp(_distanceSmoothed, Distance, follow);
+        _combatBlend = Mathf.MoveToward(_combatBlend, HostileNear(targetXf.Origin) ? 1f : 0f, dt * 0.5f);
+        _distanceSmoothed = Mathf.Lerp(_distanceSmoothed, Distance + CombatExtraDistance * _combatBlend, follow);
 
         float yaw = _shipYawSmoothed + Mathf.DegToRad(_yawOffset);
         var orbit = new Basis(Vector3.Up, yaw) * new Basis(Vector3.Right, Mathf.DegToRad(_pitch));
@@ -128,5 +133,18 @@ public partial class SailingCamera : Node3D
 
         GlobalPosition = position;
         Camera.LookAt(lookAt, Vector3.Up);
+    }
+
+    private bool HostileNear(Vector3 at)
+    {
+        Combat.ShipCombat? mine = Combat.ShipCombat.Of(Target);
+        if (mine == null)
+            return false;
+        foreach (Combat.ShipCombat other in Combat.ShipCombat.AllActive(GetTree()))
+        {
+            if (mine.IsHostileTo(other) && other.Ship.GlobalPosition.DistanceTo(at) < CombatRadius)
+                return true;
+        }
+        return false;
     }
 }

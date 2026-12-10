@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/UI/SailingHud.cs" id="8_hud"]
 [ext_resource type="Script" path="res://scripts/World/TimeAcceleration.cs" id="9_time"]
 [ext_resource type="Script" path="res://scripts/World/GreyboxIsland.cs" id="10_greybox"]
+[ext_resource type="Script" path="res://scripts/Ships/PlayerShipInput.cs" id="11_input"]
+[ext_resource type="Script" path="res://scripts/Combat/BroadsideArcs.cs" id="12_arcs"]
+[ext_resource type="Script" path="res://scripts/Combat/CombatTestSpawner.cs" id="13_spawner"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.3, 0.52, 0.8, 1)
@@ -67,6 +70,26 @@ cast_shadow = 0
 mesh = SubResource("Mesh_ocean")
 
 [node name="PlayerShip" parent="." node_paths=PackedStringArray("Ocean", "Wind") instance=ExtResource("5_sloop")]
+Ocean = NodePath("../Ocean")
+Wind = NodePath("../Wind")
+
+[node name="PlayerShipInput" type="Node" parent="PlayerShip"]
+script = ExtResource("11_input")
+
+[node name="Combat" parent="PlayerShip"]
+DisplayName = "Your sloop"
+RemoveWhenSunk = false
+CreatesSlowZone = false
+ShowStatusLabel = false
+
+[node name="BroadsideArcs" type="MeshInstance3D" parent="PlayerShip" node_paths=PackedStringArray("Cannons")]
+script = ExtResource("12_arcs")
+Cannons = NodePath("../Cannons")
+
+[node name="CombatTestSpawner" type="Node" parent="." node_paths=PackedStringArray("Player", "Ocean", "Wind")]
+script = ExtResource("13_spawner")
+EnemyScene = ExtResource("5_sloop")
+Player = NodePath("../PlayerShip")
 Ocean = NodePath("../Ocean")
 Wind = NodePath("../Wind")
 
@@ -138,7 +161,7 @@ scale = Vector3(0.7, 1.2, 0.7)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="SailingHud" type="Control" parent="HUD" node_paths=PackedStringArray("Ship", "Wind", "Readout", "Time")]
+[node name="SailingHud" type="Control" parent="HUD" node_paths=PackedStringArray("Ship", "Wind", "Readout", "Time", "Cannons")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -148,6 +171,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("8_hud")
 Ship = NodePath("../../PlayerShip")
+Cannons = NodePath("../../PlayerShip/Cannons")
 Time = NodePath("../../TimeAcceleration")
 Wind = NodePath("../../Wind")
 Readout = NodePath("Readout")
@@ -157,6 +181,6 @@ layout_mode = 0
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 420.0
-offset_bottom = 170.0
+offset_bottom = 290.0
 theme_override_font_sizes/font_size = 18
 text = "Speed"

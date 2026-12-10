@@ -87,6 +87,19 @@ public partial class ShipController : CharacterBody3D
     /// <summary>0 = wind directly behind, 1 = heading straight into the wind.</summary>
     public float WindAngle01 { get; private set; }
     public Vector3 Forward => FlatForward(GlobalBasis);
+    /// <summary>Unit vector out of the starboard (right) side.</summary>
+    public Vector3 Starboard => Forward.Cross(Vector3.Up);
+
+    // ---- Set by other systems ----
+
+    /// <summary>Scales top speed, e.g. torn sails. 1 = undamaged.</summary>
+    public float SpeedMultiplier { get; set; } = 1f;
+
+    /// <summary>A disabled ship ignores its driver and loses way (sinking, struck colours).</summary>
+    public bool Disabled { get; set; }
+
+    /// <summary>0 = afloat, 1 = gone under. Drives the sinking animation of the hull.</summary>
+    public float SinkProgress { get; set; }
 
     private float _sailVisual;
 
@@ -109,13 +122,14 @@ public partial class ShipController : CharacterBody3D
     {
         float dt = (float)delta;
 
-        Rudder = Mathf.MoveToward(Rudder, Mathf.Clamp(SteerInput, -1f, 1f), RudderSpeed * dt);
+        float steer = Disabled ? 0f : Mathf.Clamp(SteerInput, -1f, 1f);
+        Rudder = Mathf.MoveToward(Rudder, steer, RudderSpeed * dt);
         float speed01 = MaxSpeed > 0f ? Mathf.Clamp(Speed / MaxSpeed, 0f, 1f) : 0f;
         float turnRate = Mathf.DegToRad(Mathf.Lerp(TurnRateAtStandstill, TurnRateAtFullSpeed, speed01));
         RotateY(-Rudder * turnRate * dt);
 
         Vector3 forward = Forward;
-        float targetSpeed = MaxSpeed * SailFraction * WindMultiplier(forward);
+        float targetSpeed = Disabled ? 0f : MaxSpeed * SailFraction * SpeedMultiplier * WindMultiplier(forward);
         float rate = targetSpeed > Speed ? Acceleration : Deceleration;
         Speed = Mathf.MoveToward(Speed, targetSpeed, rate * dt);
 
@@ -166,6 +180,12 @@ public partial class ShipController : CharacterBody3D
         float speed01 = MaxSpeed > 0f ? Mathf.Clamp(Speed / MaxSpeed, 0f, 1f) : 0f;
         float heel = Mathf.DegToRad(TurnHeelDegrees) * Rudder * speed01;
         float roll = Mathf.Atan2(starboard - port, HalfBeam * 2f) + heel;
+
+        // Sinking: settle by the stern, roll over and go under.
+        float sink = Mathf.Clamp(SinkProgress, 0f, 1f);
+        height -= sink * sink * 16f;
+        roll += sink * 1.1f;
+        pitch -= sink * 0.35f;
 
         float t = 1f - Mathf.Exp(-PoseSharpness * dt);
         Hull.Position = Hull.Position with { Y = Mathf.Lerp(Hull.Position.Y, height, t) };

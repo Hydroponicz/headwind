@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/Ships/ShipController.cs" id="1_ship"]
-[ext_resource type="Script" path="res://scripts/Ships/PlayerShipInput.cs" id="2_input"]
+[ext_resource type="Script" path="res://scripts/Combat/ShipCombat.cs" id="2_combat"]
+[ext_resource type="Script" path="res://scripts/Combat/ShipCannons.cs" id="3_cannons"]
+[ext_resource type="Resource" path="res://data/ammo/round_shot.tres" id="4_round"]
+[ext_resource type="Resource" path="res://data/ammo/chain_shot.tres" id="5_chain"]
+[ext_resource type="Resource" path="res://data/ammo/grapeshot.tres" id="6_grape"]
 
 [sub_resource type="Curve" id="Curve_wind"]
 _data = [Vector2(0, 0.85), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(0.5, 0.95), 0.0, 0.0, 0, 0, Vector2(0.75, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 0.45), 0.0, 0.0, 0, 0]
@@ -52,6 +56,8 @@ bottom_radius = 0.2
 height = 7.0
 
 [node name="Sloop" type="CharacterBody3D" node_paths=PackedStringArray("Hull", "SailRig")]
+collision_layer = 2
+collision_mask = 3
 script = ExtResource("1_ship")
 Hull = NodePath("Hull")
 SailRig = NodePath("Hull/SailRig")
@@ -60,8 +66,12 @@ WindSpeedCurve = SubResource("Curve_wind")
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("Shape_hull")
 
-[node name="PlayerShipInput" type="Node" parent="."]
-script = ExtResource("2_input")
+[node name="Combat" type="Node" parent="."]
+script = ExtResource("2_combat")
+
+[node name="Cannons" type="Node" parent="."]
+script = ExtResource("3_cannons")
+AmmoTypes = [ExtResource("4_round"), ExtResource("5_chain"), ExtResource("6_grape")]
 
 [node name="Hull" type="Node3D" parent="."]
 

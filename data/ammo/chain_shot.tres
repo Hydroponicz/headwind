@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AmmoType" format=3]
+
+[ext_resource type="Script" path="res://scripts/Combat/AmmoType.cs" id="1_ammo"]
+
+[resource]
+script = ExtResource("1_ammo")
+DisplayName = "Chain shot"
+HullDamage = 1.5
+SailDamage = 11
+CrewDamage = 0.5
+RangeMultiplier = 0.7
+BallColor = Color(0.25, 0.18, 0.12, 1)
+BallRadius = 0.45
